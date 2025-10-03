@@ -4,6 +4,7 @@ type GradeCalculator struct {
 	assignments []Grade
 	exams       []Grade
 	essays      []Grade
+	passFail    bool
 }
 
 type GradeType int
@@ -35,11 +36,28 @@ func NewGradeCalculator() *GradeCalculator {
 		assignments: make([]Grade, 0),
 		exams:       make([]Grade, 0),
 		essays:      make([]Grade, 0),
+		passFail:    false,
+	}
+}
+
+func NewGradeCalculatorWithPassFail(passFail bool) *GradeCalculator {
+	return &GradeCalculator{
+		assignments: make([]Grade, 0),
+		exams:       make([]Grade, 0),
+		essays:      make([]Grade, 0),
+		passFail:    passFail,
 	}
 }
 
 func (gc *GradeCalculator) GetFinalGrade() string {
 	numericalGrade := gc.calculateNumericalGrade()
+
+	if gc.passFail {
+		if numericalGrade >= 60 {
+			return "Pass"
+		}
+		return "Fail"
+	}
 
 	if numericalGrade >= 90 {
 		return "A"
@@ -80,18 +98,21 @@ func (gc *GradeCalculator) AddGrade(name string, grade int, gradeType GradeType)
 func (gc *GradeCalculator) calculateNumericalGrade() int {
 	assignment_average := computeAverage(gc.assignments)
 	exam_average := computeAverage(gc.exams)
-	essay_average := computeAverage(gc.exams)
+	essay_average := computeAverage(gc.essays)
 
-	weighted_grade := float64(assignment_average)*.5 + float64(exam_average)*.35 + float64(essay_average)*.15
+	weighted_grade := float64(assignment_average)*0.5 + float64(exam_average)*0.35 + float64(essay_average)*0.15
 
 	return int(weighted_grade)
 }
 
 func computeAverage(grades []Grade) int {
-	sum := 0
+	if len(grades) == 0 {
+		return 0
+	}
 
-	for grade, _ := range grades {
-		sum += grade
+	sum := 0
+	for _, g := range grades {
+		sum += g.Grade
 	}
 
 	return sum / len(grades)
