@@ -72,3 +72,20 @@ func TestNoGradesReturnsF(t *testing.T) {
 		t.Errorf("expected F when no grades present; got %s", got)
 	}
 }
+
+func TestGradeTypeString(t *testing.T) {
+	tests := []struct {
+		gt       GradeType
+		expected string
+	}{
+		{Assignment, "assignment"},
+		{Exam, "exam"},
+		{Essay, "essay"},
+	}
+
+	for _, tt := range tests {
+		if got := tt.gt.String(); got != tt.expected {
+			t.Errorf("expected %s, got %s", tt.expected, got)
+		}
+	}
+}
